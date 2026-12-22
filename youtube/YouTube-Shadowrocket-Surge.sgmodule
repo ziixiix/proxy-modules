@@ -1,0 +1,23 @@
+#!name=YouTube Enhance 合并版（参数版）
+#!desc=YouTube / YouTube Music 去广告、画中画与后台播放，开关在编辑参数里改
+#!author=Maasea / Civili（ziixiix 合并整理 https://t.me/ziixiix）
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
+#!arguments=屏蔽上传按钮:false, 屏蔽选段按钮:true, 屏蔽Shorts按钮:false, 字幕翻译语言:off
+#!arguments-desc=开关填 true / false，保存后把 YouTube 划掉重开生效。\n\n屏蔽上传按钮：隐藏底部上传（+）按钮\n屏蔽选段按钮：隐藏选段/片段按钮\n屏蔽Shorts按钮：隐藏 Shorts 入口\n字幕翻译语言：off 关闭；简中 zh-Hans，日 ja，韩 ko，英 en
+
+[Rule]
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+
+[URL Rewrite]
+(^https?://[\w-]+\.googlevideo\.com/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) $1$2$3 302
+^https?://[\w-]+\.googlevideo\.com/(?!(?:dclk_video_ads|videoplayback\?)).+&oad _ reject-200
+^https?://(?:www|s)\.youtube\.com/api/stats/ads _ reject-200
+^https?://(?:www|s)\.youtube\.com/(?:pagead|ptracking) _ reject-200
+^https?://s\.youtube\.com/api/stats/qoe\?adcontext _ reject-200
+
+[Script]
+youtube_response=type=http-response,pattern=^https://youtubei\.googleapis\.com/youtubei/v1/(?:browse|next|player|search|reel/reel_watch_sequence|guide|account/get_setting|get_watch)/?(?:[?#]|$),requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/akiralereal/shadowrocket-toolkit/0936bba72921a671409a162895147aba320c5c02/scripts/youtube-response.js,argument="{"captionLang":"{{{字幕翻译语言}}}","blockUpload":{{{屏蔽上传按钮}}},"blockImmersive":{{{屏蔽选段按钮}}},"blockShorts":{{{屏蔽Shorts按钮}}}}"
+
+[MITM]
+hostname = %APPEND% -redirector*.googlevideo.com,*.googlevideo.com,s.youtube.com,www.youtube.com,youtubei.googleapis.com
