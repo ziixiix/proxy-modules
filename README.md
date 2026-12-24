@@ -2,7 +2,7 @@
 
 自用代理模块合集，支持 Shadowrocket / Surge / Loon / Quantumult X / Stash。
 
-作者：[ziixiix](https://t.me/ziixiix)
+作者：TG [@ziixiix](https://t.me/ziixiix)
 
 ## Nicegram 会员
 
