@@ -1,0 +1,12 @@
+name: Nicegram会员
+desc: Nicegram 会员状态：nicegram.cloud + Qonversion，jq 版（Stash 2.8+）
+author: ziixiix
+homepage: https://t.me/ziixiix
+http:
+  mitm:
+    - nicegram.cloud
+    - api.qonversion.io
+    - api2.qonversion.io
+  body-rewrite:
+    - '^https?:\/\/nicegram\.cloud\/api\/v\d+\/(user\/info|purchase\/list) response-jq def walk: if type=="object" then with_entries(.key as $k | .value |= (if type=="boolean" and ($k|test("subscription|premium|lifetime|entitle|vip|purchased|owned|unlocked|is_pro|has_pro";"i")) then true elif type=="number" and ($k|test("expir|until|_end|ends_at";"i")) and .>1000000000 then 4092599349 elif type=="string" and ($k|test("expir|until|_end|ends_at";"i")) and test("^\\d{4}-") then "2099-09-09T00:00:00Z" else walk end)) elif type=="array" then map(walk) else . end; walk'
+    - '^https?:\/\/api2?\.qonversion\.io\/v\d+\/user\/ response-jq def walk: if type=="object" then with_entries(.key as $k | .value |= (if type=="boolean" and ($k|test("subscription|premium|lifetime|entitle|vip|purchased|owned|unlocked|is_pro|has_pro";"i")) then true elif type=="number" and ($k|test("expir|until|_end|ends_at";"i")) and .>1000000000 then 4092599349 elif type=="string" and ($k|test("expir|until|_end|ends_at";"i")) and test("^\\d{4}-") then "2099-09-09T00:00:00Z" else walk end)) elif type=="array" then map(walk) else . end; def qon: if (.data|type)=="object" and (.data.products|type)=="array" and (.data.products|length)>0 then .data.user_products=(if ((.data.user_products//[])|length)==0 then .data.products else .data.user_products end) | .data.permissions=(if ((.data.permissions//[])|length)==0 then [.data.products[]|{id:(.id//"premium"),active:1,started_timestamp:(now|floor),expiration_timestamp:4092599349,grant_type:"purchase",associated_product:(.store_id//.id),source:"appstore",renews_count:0,current_period_type:"normal",renew_state:1,store_transactions:[{ownership_type:"owner",transaction_id:"490001838737385",environment:"production",transaction_timestamp:(now|floor),expiration_timestamp:4092599349,original_transaction_id:"490001314520000",type:"purchase"}]}] else [.data.permissions[]|.active=1|.expiration_timestamp=4092599349|.renew_state=1] end) else . end; walk|qon'
