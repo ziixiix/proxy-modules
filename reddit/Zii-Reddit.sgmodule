@@ -1,4 +1,4 @@
-#!name=Reddit 去广告
+#!name=Zii-Reddit 去广告
 #!desc=过滤推广, 关 NSFW 提示, 自动开启翻译（JQ 版，含 cf 域名与 QUIC 回退）
 #!author=ziixiix (https://t.me/ziixiix)
 #!arguments=TRANSLATION:http-request
