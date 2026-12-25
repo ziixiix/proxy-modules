@@ -6,12 +6,8 @@
 # 拒绝 QUIC(UDP), 逼 App 回退 TCP, 否则 MITM 解密不到
 AND,((DOMAIN-SUFFIX,gql-fed.reddit.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,gql.reddit.com),(PROTOCOL,UDP)),REJECT
-DOMAIN,alb.reddit.com,REJECT
-DOMAIN,pi.reddit.com,REJECT
 
 [Rewrite]
-# 冷启动 gql-fed 根路径拒绝, 逼 App 回退 cf 拉信息流
-^https:\/\/gql-fed\.reddit\.com\/$ reject
 # 强制 gzip, 避免 brotli 响应 jq 处理不了
 ^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ header-del Accept-Encoding
 ^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ header-add Accept-Encoding gzip
