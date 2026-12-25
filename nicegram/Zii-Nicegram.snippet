@@ -1,4 +1,4 @@
-# Nicegram会员（Quantumult X，需 1.5.2 845+ 支持 jsonjq）
+# Zii-Nicegram会员（Quantumult X，需 1.5.2 845+ 支持 jsonjq）
 # 作者：ziixiix https://t.me/ziixiix
 [rewrite_local]
 ^https?:\/\/nicegram\.cloud\/api\/v\d+\/(user\/info|purchase\/list) url jsonjq-response-body def walk: if type=="object" then with_entries(.key as $k | .value |= (if type=="boolean" and ($k|test("subscription|premium|lifetime|entitle|vip|purchased|owned|unlocked|is_pro|has_pro";"i")) then true elif type=="number" and ($k|test("expir|until|_end|ends_at";"i")) and .>1000000000 then 4092599349 elif type=="string" and ($k|test("expir|until|_end|ends_at";"i")) and test("^\\d{4}-") then "2099-09-09T00:00:00Z" else walk end)) elif type=="array" then map(walk) else . end; walk
