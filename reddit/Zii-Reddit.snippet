@@ -1,0 +1,13 @@
+# Zii-Reddit 去广告（Quantumult X，需 1.5.2 845+ 支持 jsonjq）
+# 作者：ziixiix https://t.me/ziixiix
+# 说明：圈 X 没有按域名拦 UDP 的规则，QUIC 可能绕过解密；自动翻译固定开启，不想要删掉带 x-reddit-translations 的两行
+[filter_local]
+host, alb.reddit.com, reject
+host, pi.reddit.com, reject
+[rewrite_local]
+^https:\/\/gql-fed\.reddit\.com\/$ url reject
+^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ url request-header (\r\n)x-reddit-translations:.+(\r\n) request-header $1
+^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ url request-header (\r\n)Accept-Encoding:.+(\r\n) request-header $1Accept-Encoding: gzip\r\nx-reddit-translations: enabled, seo, zh-hans$2
+^https?:\/\/(cf\.)?gql(-fed)?\.reddit\.com url jsonjq-response-body walk(if type=="array" then map(select((type!="object") or ((.__typename!="AdPost") and (.__typename!="PromotedPost") and (.__typename!="SponsoredPost") and (.isAdPost!=true) and (.isCreatedFromAdsUi!=true) and (.isPromoted!=true) and (.promoted!=true) and (.isPromotedUserPostAd!=true) and (.isPromotedCommunityPostAd!=true) and (.adPayload==null) and (((.cells|type)!="array") or (.cells|all((.isAdPost?!=true) and (((.__typename//"")|startswith("Ad")|not) or ((.__typename//"")|startswith("Admin")))))) and (((.node|type)!="object") or ((.node.__typename!="AdPost") and (.node.__typename!="PromotedPost") and (.node.__typename!="SponsoredPost") and (.node.isAdPost!=true) and (.node.isCreatedFromAdsUi!=true) and (.node.isPromoted!=true) and (.node.promoted!=true) and (.node.isPromotedUserPostAd!=true) and (.node.isPromotedCommunityPostAd!=true) and (.node.adPayload==null) and (((.node.cells|type)!="array") or (.node.cells|all((.isAdPost?!=true) and (((.__typename//"")|startswith("Ad")|not) or ((.__typename//"")|startswith("Admin"))))))))))) elif type=="object" then (if .isNsfw==true then .isNsfw=false else . end) | (if .isNsfwMediaBlocked==true then .isNsfwMediaBlocked=false else . end) | (if .isNsfwContentShown==false then .isNsfwContentShown=true else . end) | (if (.commentsPageAds|type)=="array" then .commentsPageAds=[] else . end) | (if (.adPosts|type)=="array" then .adPosts=[] else . end) else . end)
+[mitm]
+hostname = gql.reddit.com, gql-fed.reddit.com, cf.gql-fed.reddit.com
