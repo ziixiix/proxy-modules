@@ -17,7 +17,7 @@ Nicegram 会员状态模块，覆盖 `nicegram.cloud` 用户信息接口与 Qonv
 
 使用前请开启 HTTPS 解密（MITM）并信任证书。导入后重启 Nicegram 生效。
 
-## YouTube 合并版
+## YouTube+Music合并版
 
 YouTube / YouTube Music 去广告、画中画与后台播放，开关在模块的「编辑参数」里改（屏蔽上传按钮、屏蔽选段按钮、屏蔽 Shorts 按钮、字幕翻译语言）。
 
