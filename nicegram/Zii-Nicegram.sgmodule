@@ -1,5 +1,5 @@
 #!name=Zii-Nicegram会员
-#!desc=Nicegram 会员状态（jq版）：nicegram.cloud v7 + Qonversion，纯文本模块无需脚本文件
+#!desc=Nicegram 会员状态（JQ版）：nicegram.cloud v7 + Qonversion，纯文本模块无需脚本文件
 #!author=ziixiix (https://t.me/ziixiix)
 
 [Body Rewrite]
