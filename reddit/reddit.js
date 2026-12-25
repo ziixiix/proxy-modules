@@ -1,5 +1,4 @@
-// Reddit 去广告脚本版: 处理 jq 版处理不了的冷启动第一屏响应
-// 深层检测: 数组元素子树里只要含广告标记就整条删, 不依赖固定层级
+// Reddit 去广告脚本版（诊断中）: 标题加 TEST- 前缀确认脚本有没有碰到冷启动第一屏响应
 const AD_MARKS = [
   '"adPayload":{', '"adPayload":"',
   '"__typename":"AdPost"', '"__typename":"PromotedPost"', '"__typename":"SponsoredPost"',
@@ -28,9 +27,9 @@ function clean(node) {
   return node;
 }
 try {
-  const obj = JSON.parse($response.body);
+  let body = $response.body.split('"title":"').join('"title":"TEST-');
+  const obj = JSON.parse(body);
   $done({ body: JSON.stringify(clean(obj)) });
 } catch (e) {
-  // 非 JSON(分片/流式)先原样放行, 不弄坏信息流
   $done({});
 }
