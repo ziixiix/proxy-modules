@@ -1,0 +1,24 @@
+#!name=Zii-Reddit 去广告
+#!desc=过滤推广, 关 NSFW 提示, 自动开启翻译（JQ 版，含 cf 域名与 QUIC 回退）
+#!author=ziixiix (https://t.me/ziixiix)
+
+[Rule]
+# 拒绝 QUIC(UDP), 逼 App 回退 TCP, 否则 MITM 解密不到
+AND,((DOMAIN-SUFFIX,gql-fed.reddit.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,gql.reddit.com),(PROTOCOL,UDP)),REJECT
+DOMAIN,alb.reddit.com,REJECT
+DOMAIN,pi.reddit.com,REJECT
+
+[Rewrite]
+# 冷启动 gql-fed 根路径拒绝, 逼 App 回退 cf 拉信息流
+^https:\/\/gql-fed\.reddit\.com\/$ reject
+# 强制 gzip, 避免 brotli 响应 jq 处理不了
+^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ header-del Accept-Encoding
+^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ header-add Accept-Encoding gzip
+# 自动翻译固定开启, 不想要就删掉下面两行
+^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ header-del x-reddit-translations
+^https:\/\/(cf\.)?gql(-fed)?\.reddit\.com\/ header-add x-reddit-translations enabled,\x20seo,\x20zh-hans
+^https?:\/\/(cf\.)?gql(-fed)?\.reddit\.com response-body-json-jq 'walk(if type=="array" then map(select((type!="object") or ((.__typename!="AdPost") and (.__typename!="PromotedPost") and (.__typename!="SponsoredPost") and (.isAdPost!=true) and (.isCreatedFromAdsUi!=true) and (.isPromoted!=true) and (.promoted!=true) and (.isPromotedUserPostAd!=true) and (.isPromotedCommunityPostAd!=true) and (.adPayload==null) and (((.cells|type)!="array") or (.cells|all((.isAdPost?!=true) and (((.__typename//"")|startswith("Ad")|not) or ((.__typename//"")|startswith("Admin")))))) and (((.node|type)!="object") or ((.node.__typename!="AdPost") and (.node.__typename!="PromotedPost") and (.node.__typename!="SponsoredPost") and (.node.isAdPost!=true) and (.node.isCreatedFromAdsUi!=true) and (.node.isPromoted!=true) and (.node.promoted!=true) and (.node.isPromotedUserPostAd!=true) and (.node.isPromotedCommunityPostAd!=true) and (.node.adPayload==null) and (((.node.cells|type)!="array") or (.node.cells|all((.isAdPost?!=true) and (((.__typename//"")|startswith("Ad")|not) or ((.__typename//"")|startswith("Admin"))))))))))) elif type=="object" then (if .isNsfw==true then .isNsfw=false else . end) | (if .isNsfwMediaBlocked==true then .isNsfwMediaBlocked=false else . end) | (if .isNsfwContentShown==false then .isNsfwContentShown=true else . end) | (if (.commentsPageAds|type)=="array" then .commentsPageAds=[] else . end) | (if (.adPosts|type)=="array" then .adPosts=[] else . end) else . end)'
+
+[MitM]
+hostname = gql.reddit.com, gql-fed.reddit.com, cf.gql-fed.reddit.com
